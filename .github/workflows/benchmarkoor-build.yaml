@@ -96,7 +96,7 @@ jobs:
         # Pin geth builds to a specific host per pool: benchmark-ci-3 holds the
         # jochemnet geth snapshot, benchmark-ci-8 is the geth host for
         # state-actor builds, and benchmark-ci-18 runs the forks-bogota
-        # state-actor builds. Every other case repeats the label above
+        # stateful build. Every other case repeats the label above
         # (harmless duplicate → no pin).
         - >-
           ${{
@@ -106,6 +106,7 @@ jobs:
                     || format('benchmarkoor-v1-jochemnet-runner-{0}', matrix.client))
               || (matrix.client == 'geth'
                     && (contains(inputs.subdir, 'forks-bogota')
+                          && inputs.test-type == 'stateful'
                           && 'benchmarkoor-v1-runner-benchmark-ci-18'
                           || 'benchmarkoor-v1-runner-benchmark-ci-8')
                     || format('benchmarkoor-v1-runner-{0}', matrix.client))

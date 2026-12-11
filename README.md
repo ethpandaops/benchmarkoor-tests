@@ -64,7 +64,7 @@ The only **context** is `repricing` (gas-repricing / EIP-7870 scenarios). A **su
 | `state-actor/v1/glamsterdam-devnet-7-full` | Glamsterdam devnet-7, full suite: no repricing marker, 200M/300M gas only, frozen `benchmarks/amsterdam` EEST ref |
 | `state-actor/v2/glamsterdam-devnet-8` | Glamsterdam devnet-8 on `state-actor/v2`, full suite (no marker, 200M/300M). Same tests as `jochemnet/v1/glamsterdam-devnet-8` |
 | `state-actor/v2/glamsterdam-devnet-8-repricing` | Glamsterdam devnet-8 on `state-actor/v2`, `-m repricing` over 100M–300M. Same tests as `jochemnet/v1/glamsterdam-devnet-8-repricing` |
-| `state-actor/v2/glamsterdam-forks-bogota` | Amsterdam benchmarks from execution-specs `forks/bogota` (plus the genesis slot-number fix) on `state-actor/v2`, full suite (no marker, 200M/300M). Geth builds on benchmark-ci-18 |
+| `state-actor/v2/glamsterdam-forks-bogota` | Amsterdam benchmarks from execution-specs `forks/bogota` (plus the genesis slot-number fix) on `state-actor/v2`, full suite (no marker, 200M/300M). Geth stateful builds on benchmark-ci-18, compute on benchmark-ci-8 |
 
 ### Test Types
 
