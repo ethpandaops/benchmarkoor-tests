@@ -45,6 +45,7 @@ on:
           # State actor v2
           - "state-actor/v2/glamsterdam-devnet-8"
           - "state-actor/v2/glamsterdam-devnet-8-repricing"
+          - "state-actor/v2/glamsterdam-forks-bogota"
           # Jochemnet
           - "jochemnet/v1/glamsterdam-devnet-7"
           - "jochemnet/v1/glamsterdam-devnet-8"
@@ -94,6 +95,7 @@ jobs:
           }}
         # Pin geth builds to a specific host per pool: benchmark-ci-3 holds the
         # jochemnet geth snapshot, benchmark-ci-8 is the geth host for
+        # state-actor builds, and benchmark-ci-18 runs the forks-bogota
         # state-actor builds. Every other case repeats the label above
         # (harmless duplicate → no pin).
         - >-
@@ -103,7 +105,9 @@ jobs:
                     && 'benchmarkoor-v1-jochemnet-runner-benchmark-ci-3'
                     || format('benchmarkoor-v1-jochemnet-runner-{0}', matrix.client))
               || (matrix.client == 'geth'
-                    && 'benchmarkoor-v1-runner-benchmark-ci-8'
+                    && (contains(inputs.subdir, 'forks-bogota')
+                          && 'benchmarkoor-v1-runner-benchmark-ci-18'
+                          || 'benchmarkoor-v1-runner-benchmark-ci-8')
                     || format('benchmarkoor-v1-runner-{0}', matrix.client))
           }}
     timeout-minutes: ${{ fromJSON(inputs.build-timeout-minutes) }}

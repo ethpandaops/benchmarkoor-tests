@@ -1,0 +1,18 @@
+global:
+  env:
+    EEST_FIXTURES_DIR: /tmp/benchmarkoor/eest-fixtures/state-actor-glamsterdam-forks-bogota
+
+    # Amsterdam benchmarks from ethereum/execution-specs forks/bogota (the
+    # branch where current Amsterdam test work lands; the fork filled is still
+    # amsterdam). The skylenet branch is forks/bogota plus one commit,
+    # "fix(execute): start at slot 1 on a pre-fork genesis head": the
+    # state-actor genesis is an Osaka header with no slotNumber, and without
+    # the fix every test fails at setup.
+    EEST_REPO: https://github.com/skylenet/execution-specs.git
+    EEST_REF: fix/bogota-genesis-head-slot-number
+
+    # The state-actor genesis has timestamp 0, so amsterdam activates at 1:
+    # every block after genesis is an amsterdam block. The builder and the
+    # runner both read this file, so the filled payloads and the run agree on
+    # the schedule.
+    AMSTERDAM_ACTIVATION_TS: "1"

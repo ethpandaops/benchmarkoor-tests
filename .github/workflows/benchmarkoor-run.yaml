@@ -39,6 +39,7 @@ on:
           # State actor v2
           - "state-actor/v2/glamsterdam-devnet-8"
           - "state-actor/v2/glamsterdam-devnet-8-repricing"
+          - "state-actor/v2/glamsterdam-forks-bogota"
           # Jochemnet
           - "jochemnet/v1/glamsterdam-devnet-7"
           - "jochemnet/v1/glamsterdam-devnet-8"
