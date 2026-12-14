@@ -2,7 +2,7 @@ global:
   env:
     # Filler images
     NETHERMIND_IMAGE: ethpandaops/nethermind:glamsterdam-devnet-8
-    GETH_IMAGE: ethpandaops/geth:glamsterdam-devnet-8
+    GETH_IMAGE: ethpandaops/geth:master
 
 # No pre_runs stage. jochemnet/v1/glamsterdam-devnet-8 deploys the benchmark
 # receivers and delegations in a pre-run; state-actor/v2 writes the same
@@ -23,8 +23,13 @@ builder:
         - tests/benchmark/compute
       # test_blobhash[one_blob] is rejected INVALID by the filler (same as
       # jochemnet/v1/glamsterdam-devnet-8).
+      # test_invalid_transaction_at and test_list_the_header_does_not_name
+      # need the client to build an invalid block, which fill-stateful
+      # refuses (NotImplementedError in validate_stateful_blocks).
       filter: >-
         not (test_blobhash and one_blob)
+        and not test_invalid_transaction_at
+        and not test_list_the_header_does_not_name
       extract_opcode_count: true
       # Resolves @pytest.mark.stub_parametrize prefixes against pre-deployed
       # state (e.g. bloated_eoa_10GB → 0x87a6…be04).

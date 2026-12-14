@@ -2,7 +2,7 @@ global:
   env:
     # Filler images
     NETHERMIND_IMAGE: ethpandaops/nethermind:glamsterdam-devnet-8
-    GETH_IMAGE: ethpandaops/geth:glamsterdam-devnet-8
+    GETH_IMAGE: ethpandaops/geth:master
 
 # No pre_runs stage. jochemnet/v1/glamsterdam-devnet-8 deploys the benchmark
 # receivers and delegations in a pre-run; state-actor/v2 writes the same
@@ -28,8 +28,15 @@ builder:
       # keccak256("gas-repricings-7702-delegate") on forks/bogota. That is
       # v1's key range, which state-actor/v2 leaves out (it writes one range
       # per code size), so the account checks would fail.
+      # The depth benchmarks deploy contracts from worst_case_miner files
+      # with 18,000 mined salts each. test_worst_depth_get_deepest needs
+      # 35,982 (200M) and 53,973 (300M), and test_worst_depth_stateroot_recomp
+      # needs 19,421 at 300M, so those cases cannot fill until more salts
+      # are mined.
       filter: >-
         not overhead_baseline_True and not diff_to_delegated_contract_diff
+        and not test_worst_depth_get_deepest
+        and not (test_worst_depth_stateroot_recomp and 300M)
       extract_opcode_count: true
       # Resolves @pytest.mark.stub_parametrize prefixes against pre-deployed
       # state (e.g. bloated_eoa_10GB → 0x87a6…be04).
