@@ -11,10 +11,10 @@ runner:
           data-disk-type: schelk
       source:
         eest_fixtures:
-          # TODO: point at the benchmarkoor-release of the first green
-          # forks/bogota stateful build. Until then this subdir has a
-          # .dispatchoor_ignore, so dispatchoor does not schedule it.
-          fixtures_url: https://github.com/ethpandaops/benchmarkoor-tests/releases/download/TODO/eest-payloads-state-actor-v2-amsterdam-stateful-geth.tar.gz
+          # Promoted from build run 48809379163 (370 filled, 66 failed). The
+          # failures are listed in the maintainer handover; see the filter in
+          # test-source.stateful.builder.yaml for what the next build skips.
+          fixtures_url: https://github.com/ethpandaops/benchmarkoor-tests/releases/download/eest-payloads-state-actor-v2-amsterdam-stateful-f76dab7f-20261211-150437/eest-payloads-state-actor-v2-amsterdam-stateful-geth.tar.gz
           fixtures_subdir: benchmarkoor-build-artifacts/eest-payloads/geth/blockchain_tests_stateful_engine
   container_runtime: podman
   client:
