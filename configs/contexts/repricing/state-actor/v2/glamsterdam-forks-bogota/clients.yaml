@@ -6,8 +6,7 @@
 # they do not need a compaction.
 runner:
   # One bal-full instance per client. The sequential/nobatchio A/B variants are
-  # retired — full BAL mode is the mode under analysis. Besu keeps its AOT twin
-  # for the JVM-warmup comparison.
+  # retired — full BAL mode is the mode under analysis.
   instances:
     # Geth
     - id: geth-bal-full
@@ -32,46 +31,24 @@ runner:
 
     # Besu
     #
-    # cf89071 is besu main (the Besu team moved off the glamsterdam-devnet-8
-    # branch). Pinned per-commit because the AOT cache is only valid for the
-    # exact jars it was generated against, so a rolling tag moving would
-    # silently unpair the A/B comparison.
-    # Bump both together, and only once a matching AOT cache exists.
+    # No AOT twin here: the last AOT cache matches main-cf89071, and besu main
+    # images now ship a newer JDK (Temurin 25.0.5.1), which a cache cannot
+    # follow. Add one back once a cache exists for the image this runs.
+    #
+    # 16g heap: at 8g, besu ran out of heap on
+    # test_oversized_list[far_over-300M] (~180k fake accounts in the invalid
+    # BAL). The container limit is 32g, which leaves 16g for RocksDB and the
+    # rest of the JVM.
     - id: besu-bal-full
       client: besu
       metadata:
         labels:
           bal-mode: full
-      image: ethpandaops/besu:main-cf89071
+      image: ethpandaops/besu:main
       genesis_fork_override:
         amsterdam: ${AMSTERDAM_ACTIVATION_TS}
       environment:
-        BESU_OPTS: "-Xms8g -Xmx8g -XX:+AlwaysPreTouch"
-      extra_args:
-        - --Xplugin-rocksdb-high-spec-enabled=true
-        # Bal mode flags
-        - --Xbal-perfect-parallelization-enabled=true
-        - --Xbal-state-root-enabled=true
-
-    # Same as besu-bal-full, but on the AOT-cache image: the JVM starts
-    # pre-warmed (Project Leyden) so Besu isn't penalised for JIT/C2 warmup.
-    # Built by baking a Besu-team-provided AOT cache into
-    # ethpandaops/besu:main-cf89071 (no recompile) and validated to load.
-    # BESU_OPTS is a JVM env var, so it must go here, not in extra_args.
-    # AOTMode=on makes the JVM refuse to start if the cache can't be mapped.
-    # Without it the JVM silently falls back to a cold run (exit 0), which would
-    # publish results labelled aot:"true" that got no AOT benefit at all.
-    - id: besu-bal-full-aot
-      client: besu
-      metadata:
-        labels:
-          bal-mode: full
-          aot: "true"
-      image: ethpandaops/besu:main-aot-cf89071
-      genesis_fork_override:
-        amsterdam: ${AMSTERDAM_ACTIVATION_TS}
-      environment:
-        BESU_OPTS: "-Xms8g -Xmx8g -XX:+AlwaysPreTouch -XX:AOTCache=/opt/besu/aot/besu.aot -XX:AOTMode=on -Xlog:aot=info"
+        BESU_OPTS: "-Xms16g -Xmx16g -XX:+AlwaysPreTouch"
       extra_args:
         - --Xplugin-rocksdb-high-spec-enabled=true
         # Bal mode flags
