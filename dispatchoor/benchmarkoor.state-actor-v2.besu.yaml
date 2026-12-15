@@ -91,3 +91,93 @@
     test-type: "stateful"
     context: "repricing"
     timeouts: '{"build": 720, "run": 2160, "global": 2880}'
+
+# --- Subdir: state-actor/v2/glamsterdam-forks-bogota ---
+
+- id: benchmarkoor-besu-repricing-state-actor-v2-glamsterdam-forks-bogota-compute-besu-bal-full
+  name: "(Besu) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Compute - besu-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "besu"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    instance-id: "besu-bal-full"
+  inputs:
+    clients: '["besu"]'
+    instance-id: "besu-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 360, "global": 1080}'
+
+- id: benchmarkoor-besu-repricing-state-actor-v2-glamsterdam-forks-bogota-stateful-besu-bal-full
+  name: "(Besu) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Stateful - besu-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "besu"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    instance-id: "besu-bal-full"
+  inputs:
+    clients: '["besu"]'
+    instance-id: "besu-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 2160, "global": 2880}'
+
+- id: benchmarkoor-besu-repricing-state-actor-v2-glamsterdam-forks-bogota-compute-besu-bal-full-aot
+  name: "(Besu) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Compute - besu-bal-full-aot"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "besu"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    instance-id: "besu-bal-full-aot"
+  inputs:
+    clients: '["besu"]'
+    instance-id: "besu-bal-full-aot"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 360, "global": 1080}'
+
+- id: benchmarkoor-besu-repricing-state-actor-v2-glamsterdam-forks-bogota-stateful-besu-bal-full-aot
+  name: "(Besu) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Stateful - besu-bal-full-aot"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "besu"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    instance-id: "besu-bal-full-aot"
+  inputs:
+    clients: '["besu"]'
+    instance-id: "besu-bal-full-aot"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 2160, "global": 2880}'

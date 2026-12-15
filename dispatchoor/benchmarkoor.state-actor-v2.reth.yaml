@@ -47,3 +47,49 @@
     test-type: "stateful"
     context: "repricing"
     timeouts: '{"build": 720, "run": 2160, "global": 2880}'
+
+# --- Subdir: state-actor/v2/glamsterdam-forks-bogota ---
+
+- id: benchmarkoor-reth-repricing-state-actor-v2-glamsterdam-forks-bogota-compute-reth-bal-full
+  name: "(Reth) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Compute - reth-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "reth"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    instance-id: "reth-bal-full"
+  inputs:
+    clients: '["reth"]'
+    instance-id: "reth-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 900, "global": 1620}'
+
+- id: benchmarkoor-reth-repricing-state-actor-v2-glamsterdam-forks-bogota-stateful-reth-bal-full
+  name: "(Reth) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Stateful - reth-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "reth"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    instance-id: "reth-bal-full"
+  inputs:
+    clients: '["reth"]'
+    instance-id: "reth-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 2160, "global": 2880}'

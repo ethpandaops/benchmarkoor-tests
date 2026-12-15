@@ -47,3 +47,49 @@
     test-type: "stateful"
     context: "repricing"
     timeouts: '{"build": 720, "run": 4500, "global": 5220}'
+
+# --- Subdir: state-actor/v2/glamsterdam-forks-bogota ---
+
+- id: benchmarkoor-erigon-repricing-state-actor-v2-glamsterdam-forks-bogota-compute-erigon-bal-full
+  name: "(Erigon) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Compute - erigon-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "erigon"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    instance-id: "erigon-bal-full"
+  inputs:
+    clients: '["erigon"]'
+    instance-id: "erigon-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 900, "global": 1620}'
+
+- id: benchmarkoor-erigon-repricing-state-actor-v2-glamsterdam-forks-bogota-stateful-erigon-bal-full
+  name: "(Erigon) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Stateful - erigon-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "erigon"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    instance-id: "erigon-bal-full"
+  inputs:
+    clients: '["erigon"]'
+    instance-id: "erigon-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 4500, "global": 5220}'

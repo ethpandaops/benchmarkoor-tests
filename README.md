@@ -13,7 +13,7 @@ This repository coordinates with the [benchmarkoor](https://github.com/ethpandao
 - Reth
 - Ethrex
 
-(Some contexts also define additional runner-only instances, e.g. Nimbus.)
+Nimbus runs on `state-actor/v2` only, on its own host (benchmark-ci-nimbus-1). Older contexts also define Nimbus instances that are not scheduled.
 
 ## Overview
 

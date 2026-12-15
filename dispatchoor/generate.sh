@@ -33,7 +33,14 @@ FAMILIES=(
   "${CONTEXTS_DIR}/${CONTEXT}/state-actor/v2|state-actor/v2|state-actor/v2|state-actor-v2.|720"
 )
 
-CLIENTS=(geth erigon nethermind besu reth ethrex)
+CLIENTS=(geth erigon nethermind besu reth ethrex nimbus)
+
+# Nimbus has a state-actor/v2 builder and host (benchmark-ci-nimbus-1) only.
+# The v1 and jochemnet contexts still list nimbus instances, but there is no
+# datadir for them to run on.
+client_in_family() {
+  [[ "$1" != "nimbus" || "$2" == "state-actor/v2" ]]
+}
 
 cap() {
   local s="$1"
@@ -85,6 +92,7 @@ for family in "${FAMILIES[@]}"; do
   subdir_slug="${subdir_prefix//\//-}"
 
 for client in "${CLIENTS[@]}"; do
+  client_in_family "$client" "$SNAPSHOT" || continue
   outfile="${SCRIPT_DIR}/benchmarkoor.${file_infix}${client}.yaml"
   client_display="$(cap "$client")"
 

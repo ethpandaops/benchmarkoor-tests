@@ -22,6 +22,10 @@ builder:
       reth: ghcr.io/ethereum/state-actor-reth:main-f171c26
       besu: ghcr.io/ethereum/state-actor-besu:main-f171c26
       erigon: ghcr.io/ethereum/state-actor-erigon:main-f171c26
+      # The nimbus target came after f171c26. 6dd2e8f is its first commit:
+      # f171c26 plus the nimbus target, with no change to the generators the
+      # other clients use, so nimbus gets the same state.
+      nimbus: ghcr.io/ethereum/state-actor-nimbus:main-6dd2e8f
     pull_policy: always
     config:
       seed: 42
@@ -210,3 +214,5 @@ builder:
         output_dir: ${STATE_DIR}/besu          # ~534 GB
       - client: erigon
         output_dir: ${STATE_DIR}/erigon        # ~517 GB
+      - client: nimbus
+        output_dir: ${STATE_DIR}/nimbus

@@ -47,3 +47,49 @@
     test-type: "stateful"
     context: "repricing"
     timeouts: '{"build": 720, "run": 2160, "global": 2880}'
+
+# --- Subdir: state-actor/v2/glamsterdam-forks-bogota ---
+
+- id: benchmarkoor-nethermind-repricing-state-actor-v2-glamsterdam-forks-bogota-compute-nethermind-bal-full
+  name: "(Nethermind) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Compute - nethermind-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "nethermind"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    instance-id: "nethermind-bal-full"
+  inputs:
+    clients: '["nethermind"]'
+    instance-id: "nethermind-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "compute"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 360, "global": 1080}'
+
+- id: benchmarkoor-nethermind-repricing-state-actor-v2-glamsterdam-forks-bogota-stateful-nethermind-bal-full
+  name: "(Nethermind) - Repricing - state-actor/v2/glamsterdam-forks-bogota - Stateful - nethermind-bal-full"
+  owner: ethpandaops
+  repo: benchmarkoor-tests
+  workflow_id: benchmarkoor-run.yaml
+  ref: master
+  labels:
+    el-client: "nethermind"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    instance-id: "nethermind-bal-full"
+  inputs:
+    clients: '["nethermind"]'
+    instance-id: "nethermind-bal-full"
+    snapshot: "state-actor/v2"
+    subdir: "state-actor/v2/glamsterdam-forks-bogota"
+    test-type: "stateful"
+    context: "repricing"
+    timeouts: '{"build": 720, "run": 2160, "global": 2880}'

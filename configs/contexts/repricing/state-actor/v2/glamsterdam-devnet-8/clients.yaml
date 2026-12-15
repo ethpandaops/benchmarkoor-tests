@@ -183,6 +183,14 @@ runner:
       metadata:
         labels:
           bal-mode: full
-      image: ethpandaops/nimbus-eth1:glamsterdam-devnet-8
+      # master, not glamsterdam-devnet-8: state-actor writes nimbus's current
+      # Aristo format, which nimbus-eth1 reads only from 2f0ae87 on. The
+      # glamsterdam-devnet-8 branch does not have that commit.
+      image: ethpandaops/nimbus-eth1:master
       genesis_fork_override:
         amsterdam: ${AMSTERDAM_ACTIVATION_TS}
+      extra_args:
+        # nimbus-genesis.json has an empty alloc (the state is in the
+        # datadir), so skip the check that the genesis nimbus rebuilds from it
+        # matches the datadir.
+        - --debug-rewrite-datadir-id
