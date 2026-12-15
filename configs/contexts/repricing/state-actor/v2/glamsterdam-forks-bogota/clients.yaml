@@ -172,9 +172,6 @@ runner:
         # datadir), so skip the check that the genesis nimbus rebuilds from it
         # matches the datadir.
         - --debug-rewrite-datadir-id
-        # state-actor writes contract code in nimbus's legacy record format.
-        # Since status-im/nimbus-eth1#5228 nimbus migrates those records at
-        # startup, before RPC comes up. On this datadir (17M contracts) that
-        # takes far longer than benchmarkoor's 120s RPC wait. Nimbus still reads
-        # legacy records, so skip the migration.
-        - --debug-migrate-code=false
+        # Turn on all of nimbus's parallel features (it overrides the
+        # individual parallel feature flags).
+        - --debug-parallel=true
