@@ -51,6 +51,9 @@ runner:
         BESU_OPTS: "-Xms16g -Xmx16g -XX:+AlwaysPreTouch"
       extra_args:
         - --Xplugin-rocksdb-high-spec-enabled=true
+        # EVM v2 (long[] stack). Besu logs "Experimental EVM v2 (long[]
+        # stack) enabled" at startup when it is on.
+        - --Xevm-v2=true
         # Bal mode flags
         - --Xbal-perfect-parallelization-enabled=true
         - --Xbal-state-root-enabled=true
