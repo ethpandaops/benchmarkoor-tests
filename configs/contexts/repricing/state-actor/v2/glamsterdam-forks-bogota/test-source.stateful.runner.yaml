@@ -3,7 +3,7 @@ runner:
     tests:
       metadata:
         labels:
-          name: state-actor-glamsterdam-forks-bogota-stateful-full
+          name: state-actor-glamsterdam-stateful-full
           block: "0"
           test-type: stateful
           context: repricing

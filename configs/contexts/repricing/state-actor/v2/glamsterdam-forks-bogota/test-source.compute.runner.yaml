@@ -13,7 +13,7 @@ runner:
     tests:
       metadata:
         labels:
-          name: state-actor-glamsterdam-forks-bogota-compute-full
+          name: state-actor-glamsterdam-compute-full
           block: "0"
           test-type: compute
           context: repricing
