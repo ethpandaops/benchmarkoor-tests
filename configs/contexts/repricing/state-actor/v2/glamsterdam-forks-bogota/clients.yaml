@@ -84,7 +84,7 @@ runner:
       metadata:
         labels:
           bal-mode: full
-      image: ethpandaops/reth:glamsterdam-devnet-8
+      image: ethpandaops/reth:main
       genesis_fork_override:
         amsterdam: ${AMSTERDAM_ACTIVATION_TS}
       extra_args:
