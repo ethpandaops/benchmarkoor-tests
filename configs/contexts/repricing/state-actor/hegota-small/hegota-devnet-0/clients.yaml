@@ -2,14 +2,50 @@
 # The state-actor genesis is amsterdam at 0; each client activates bogota at
 # BOGOTA_ACTIVATION_TS (global.yaml) from its genesis file.
 #
-# geth and erigon are not listed: neither image has an --override.bogota
-# flag, and both read their fork schedule from the chain config stored in the
-# state-actor datadir, which has no bogotaTime. They need state-actor to write
-# bogotaTime into that stored config first.
+# geth and erigon read their fork schedule from the chain config stored in
+# the state-actor datadir, which has no bogotaTime, and their hegota-devnet-0
+# images have no --override.bogota. Their images here are hegota-devnet-0
+# plus that flag: ethereum/go-ethereum#36441 and erigontech/erigon#27974.
 #
 # No db_compaction: the state-actor datadirs are new.
 runner:
   instances:
+    # Geth
+    - id: geth-bal-full
+      client: geth
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/geth:hegota-devnet-0-override-bogota
+      extra_args:
+        - --cache.noprecompile
+        - --engine.maxreorgdepth=1024
+        - --override.bogota=${BOGOTA_ACTIVATION_TS}
+        - --debug.logslowblock=0
+
+    # Erigon
+    - id: erigon-bal-full
+      client: erigon
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/erigon:hegota-devnet-0-override-bogota
+      extra_args:
+        - --debug.slow-block-threshold=0
+        - --override.bogota=${BOGOTA_ACTIVATION_TS}
+        - --exec.no-merge=true
+        - --exec.no-prune=true
+        - --exec.no-background-maintenance
+        - --experimental.parallel-commitment
+      bootstrap_fcu:
+        enabled: true
+        max_retries: 120
+        backoff: 30s
+      retry_new_payloads_syncing_state:
+        enabled: true
+        max_retries: 240
+        backoff: 30s
+
     # Besu
     # 16g heap and --Xevm-v2 as in state-actor/v2/glamsterdam-forks-bogota.
     - id: besu-bal-full

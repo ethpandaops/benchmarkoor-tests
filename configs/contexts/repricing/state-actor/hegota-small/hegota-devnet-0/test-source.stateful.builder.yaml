@@ -1,9 +1,10 @@
 global:
   env:
-    # Filler image. Not geth: geth's hegota-devnet-0 image has no
-    # --override.bogota, and it reads its fork schedule from the chain config
-    # stored in the state-actor datadir, which has no bogotaTime. nethermind
-    # takes bogota from the chainspec (genesis_eip_override below).
+    # Filler images. geth reads its fork schedule from the chain config
+    # stored in the state-actor datadir, which has no bogotaTime, and the
+    # hegota-devnet-0 image has no --override.bogota. This image is
+    # hegota-devnet-0 plus that flag (ethereum/go-ethereum#36441).
+    GETH_IMAGE: ethpandaops/geth:hegota-devnet-0-override-bogota
     NETHERMIND_IMAGE: ethpandaops/nethermind:hegota-devnet-0
 
 builder:
@@ -48,3 +49,15 @@ builder:
           # The hegota image renamed --Blocks.CachePrecompilesOnBlockProcessing;
           # 0 turns the precompile cache off.
           - --Blocks.PrecompileCacheMaxKilobytes=0
+
+      - name: geth
+        filler_client: geth
+        force: true
+        filler_image: ${GETH_IMAGE}
+        source_dir: ${STATE_DIR}/geth
+        output_dir: ${EEST_FIXTURES_DIR}/geth
+        filler_extra_args:
+          - --override.bogota=${BOGOTA_ACTIVATION_TS}
+          - --engine.maxreorgdepth=1024 # Long-chain benchmarks exceed the 512 default
+          - --rpc.batch-request-limit=16384 # Default 1000
+          - --rpc.http-body-limit=128 # Default 5 (megabytes)
