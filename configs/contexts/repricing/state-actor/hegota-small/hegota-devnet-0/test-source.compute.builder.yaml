@@ -45,4 +45,6 @@ builder:
           - --JsonRpc.MaxBatchSize=16384 # Default 1024
           - --Init.AutoDump=None
           - --Merge.NewPayloadBlockProcessingTimeout=70000
-          - --Blocks.CachePrecompilesOnBlockProcessing=false
+          # The hegota image renamed --Blocks.CachePrecompilesOnBlockProcessing;
+          # 0 turns the precompile cache off.
+          - --Blocks.PrecompileCacheMaxKilobytes=0
