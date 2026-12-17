@@ -1,0 +1,14 @@
+global:
+  env:
+    EEST_FIXTURES_DIR: /tmp/benchmarkoor/eest-fixtures/state-actor-hegota-devnet-0
+
+    # hegota-devnet-0 benchmarks from ethereum/execution-specs
+    # devnets/hegota/0, which already has the slot-number fix (#4177).
+    EEST_REPO: https://github.com/ethereum/execution-specs.git
+    EEST_REF: devnets/hegota/0
+
+    # The state-actor genesis is amsterdam at timestamp 0. Bogota (the EL
+    # fork of hegota) activates at 1, so every block after genesis is a
+    # bogota block. The builder and the runner both read this file, so the
+    # filled payloads and the run agree on the schedule.
+    BOGOTA_ACTIVATION_TS: "1"
