@@ -25,7 +25,6 @@ on:
           - "state-actor/v1"
           - "state-actor/v2"
           - "state-actor/v3"
-          - "state-actor/hegota-small"
           - "jochemnet/v1"
       context:
         description: "Test context"
@@ -51,8 +50,6 @@ on:
           # State actor v3
           - "state-actor/v3/glamsterdam"
           - "state-actor/v3/hegota-devnet-0"
-          # State actor hegota-small
-          - "state-actor/hegota-small/hegota-devnet-0"
           # Jochemnet
           - "jochemnet/v1/glamsterdam-devnet-7"
           - "jochemnet/v1/glamsterdam-devnet-8"

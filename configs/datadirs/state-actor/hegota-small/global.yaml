@@ -1,3 +1,0 @@
-global:
-  env:
-    STATE_DIR: /schelk/state-actor/hegota-small
