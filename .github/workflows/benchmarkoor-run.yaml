@@ -18,6 +18,7 @@ on:
         options:
           - "state-actor/v1"
           - "state-actor/v2"
+          - "state-actor/v3"
           - "state-actor/hegota-small"
           - "jochemnet/v1"
       context:
@@ -41,6 +42,9 @@ on:
           - "state-actor/v2/glamsterdam-devnet-8"
           - "state-actor/v2/glamsterdam-devnet-8-repricing"
           - "state-actor/v2/glamsterdam-forks-bogota"
+          # State actor v3
+          - "state-actor/v3/glamsterdam"
+          - "state-actor/v3/hegota-devnet-0"
           # State actor hegota-small
           - "state-actor/hegota-small/hegota-devnet-0"
           # Jochemnet

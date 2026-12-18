@@ -1,0 +1,11 @@
+global:
+  env:
+    EEST_FIXTURES_DIR: /tmp/benchmarkoor/eest-fixtures/state-actor-v3-glamsterdam
+
+    # Amsterdam benchmarks from ethereum/execution-specs forks/bogota (the
+    # branch where current Amsterdam test work lands; the fork filled is still
+    # amsterdam). The state-actor/v3 genesis is amsterdam at timestamp 0, so
+    # no client needs an amsterdam override and the slot-number fix (#4177)
+    # does not come into play.
+    EEST_REPO: https://github.com/ethereum/execution-specs.git
+    EEST_REF: forks/bogota

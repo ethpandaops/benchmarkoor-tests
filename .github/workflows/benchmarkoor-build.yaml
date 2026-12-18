@@ -24,6 +24,7 @@ on:
         options:
           - "state-actor/v1"
           - "state-actor/v2"
+          - "state-actor/v3"
           - "state-actor/hegota-small"
           - "jochemnet/v1"
       context:
@@ -47,6 +48,9 @@ on:
           - "state-actor/v2/glamsterdam-devnet-8"
           - "state-actor/v2/glamsterdam-devnet-8-repricing"
           - "state-actor/v2/glamsterdam-forks-bogota"
+          # State actor v3
+          - "state-actor/v3/glamsterdam"
+          - "state-actor/v3/hegota-devnet-0"
           # State actor hegota-small
           - "state-actor/hegota-small/hegota-devnet-0"
           # Jochemnet
@@ -99,7 +103,9 @@ jobs:
         # Pin geth builds to a specific host per pool: benchmark-ci-3 holds the
         # jochemnet geth snapshot, benchmark-ci-8 is the geth host for
         # state-actor builds, and benchmark-ci-18 runs the forks-bogota
-        # stateful build. Every other case repeats the label above
+        # stateful build and the state-actor/v3 hegota builds (in parallel
+        # with the v3 glamsterdam builds on benchmark-ci-8). Every other case
+        # repeats the label above
         # (harmless duplicate → no pin).
         - >-
           ${{
@@ -108,8 +114,9 @@ jobs:
                     && 'benchmarkoor-v1-jochemnet-runner-benchmark-ci-3'
                     || format('benchmarkoor-v1-jochemnet-runner-{0}', matrix.client))
               || (matrix.client == 'geth'
-                    && (contains(inputs.subdir, 'forks-bogota')
-                          && inputs.test-type == 'stateful'
+                    && (((contains(inputs.subdir, 'forks-bogota')
+                            && inputs.test-type == 'stateful')
+                          || contains(inputs.subdir, 'v3/hegota'))
                           && 'benchmarkoor-v1-runner-benchmark-ci-18'
                           || 'benchmarkoor-v1-runner-benchmark-ci-8')
                     || format('benchmarkoor-v1-runner-{0}', matrix.client))

@@ -23,6 +23,7 @@ on:
         options:
           - "state-actor/v1"
           - "state-actor/v2"
+          - "state-actor/v3"
           - "state-actor/hegota-small"
       build-timeout-minutes:
         description: "Timeout for the benchmark build (minutes)"

@@ -1,0 +1,169 @@
+# Copied from state-actor/v2/glamsterdam-forks-bogota/clients.yaml. The
+# state-actor/v3 genesis is amsterdam at timestamp 0, so the amsterdam
+# overrides are gone, except nethermind's EIP list (see its instance).
+#
+# No instance sets db_compaction here. The state-actor datadirs are new, so
+# they do not need a compaction.
+runner:
+  # One bal-full instance per client. The sequential/nobatchio A/B variants are
+  # retired — full BAL mode is the mode under analysis.
+  instances:
+    # Geth
+    - id: geth-bal-full
+      client: geth
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/geth:master
+      extra_args:
+        - --cache.noprecompile
+        - --engine.maxreorgdepth=1024
+        - --debug.logslowblock=0
+      # Set per test type, not here. test-source.compute.runner.yaml defines
+      # GETH_ROLLBACK_STRATEGY=rpc-debug-setHead in global.env; the stateful
+      # runner file leaves it unset, so the value expands to "" and the
+      # instance falls through to that file's runner.client.config
+      # (container-recreate). The runner files cannot set this field directly:
+      # the config merge replaces the instances list wholesale, and clients.yaml
+      # is merged last.
+      rollback_strategy: ${GETH_ROLLBACK_STRATEGY}
+
+    # Besu
+    #
+    # No AOT twin here: the last AOT cache matches main-cf89071, and besu main
+    # images now ship a newer JDK (Temurin 25.0.5.1), which a cache cannot
+    # follow. Add one back once a cache exists for the image this runs.
+    #
+    # 16g heap: at 8g, besu ran out of heap on
+    # test_oversized_list[far_over-300M] (~180k fake accounts in the invalid
+    # BAL). The container limit is 32g, which leaves 16g for RocksDB and the
+    # rest of the JVM.
+    - id: besu-bal-full
+      client: besu
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/besu:main
+      environment:
+        BESU_OPTS: "-Xms16g -Xmx16g -XX:+AlwaysPreTouch"
+      extra_args:
+        - --Xplugin-rocksdb-high-spec-enabled=true
+        # EVM v2 (long[] stack). Besu logs "Experimental EVM v2 (long[]
+        # stack) enabled" at startup when it is on.
+        - --Xevm-v2=true
+        # Bal mode flags
+        - --Xbal-perfect-parallelization-enabled=true
+        - --Xbal-state-root-enabled=true
+
+    # Reth
+    - id: reth-bal-full
+      client: reth
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/reth:main
+      extra_args:
+        - --engine.slow-block-threshold=0
+      retry_new_payloads_failed_state:
+        enabled: true
+        max_retries: 10
+        backoff: 1s
+
+    # Nethermind
+    - id: nethermind-bal-full
+      client: nethermind
+      metadata:
+        labels:
+          bal-mode: full
+      image:  ethpandaops/nethermind:master
+      # The chainspec state-actor writes already turns on amsterdam at 0, but
+      # without eip7997TransitionTimestamp. Keep v2's full EIP list, at 0.
+      genesis_eip_override:
+        timestamp: 0
+        eips: [2780, 7708, 7778, 7843, 7928, 7954, 7976, 7981, 7997, 8024, 8037, 8038, 8246, 8282]
+      extra_args:
+        - --Init.BaseDbPath=/data
+        - --FlatDb.Enabled=true
+        - --FlatDb.CompactionOffset=0
+        - --FlatDb.MinReorgDepth=1024
+        - --FlatDb.MaxReorgDepth=1024
+        - --Blocks.ParallelExecution=true # Default is true, but set explicitly for clarity
+        - --Blocks.ParallelExecutionBatchRead=true # Default is true, but set explicitly for clarity
+      retry_new_payloads_syncing_state:
+        enabled: true
+        max_retries: 10
+        backoff: 2s
+      # Set per test type, not here. test-source.compute.runner.yaml defines
+      # NETHERMIND_ROLLBACK_STRATEGY=rpc-debug-setHead in global.env; the
+      # stateful runner file leaves it unset, so the value expands to "" and
+      # the instance falls through to that file's runner.client.config
+      # (container-recreate). See the geth instance above for why the runner
+      # files cannot set this field directly.
+      rollback_strategy: ${NETHERMIND_ROLLBACK_STRATEGY}
+
+    # Erigon
+    ## Help for erigon flags:
+      # --exec.batched-io  | true      | Turn on/off batched ahead of time db reads
+      # --exec.state-cache | true      | Turn on/off local caching of db reads
+      # --exec.workers     | num cpu/2 | Number of workers used for exec
+      # --exec.serial      | false     | Force workers to be 1
+      # --exec.no-merge.   | false.    | Turn off background merging
+      # --exec.no-prune.   | false.    | Turn off db removal
+    ##
+    - id: erigon-bal-full
+      client: erigon
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/erigon:main
+      extra_args:
+        - --debug.slow-block-threshold=0
+        - --exec.no-merge=true
+        - --exec.no-prune=true
+        - --exec.no-background-maintenance
+        - --experimental.parallel-commitment
+      bootstrap_fcu:
+        enabled: true
+        max_retries: 120
+        backoff: 30s
+      # erigon answers newPayload with SYNCING while it is still processing, and
+      # the pre-run replay treats a non-VALID status as a failure — it died on
+      # the same payload (line 10003) on both attempts. Retry SYNCING rather
+      # than the failed-state path; the two are separate settings and SYNCING
+      # takes this one. Same generous budget as bootstrap_fcu above — erigon
+      # can be slow to settle — but still bounded, so a stuck client fails
+      # rather than stalling a ~15k-payload replay forever.
+      retry_new_payloads_syncing_state:
+        enabled: true
+        max_retries: 240
+        backoff: 30s
+
+    # Ethrex
+    - id: ethrex-bal-full
+      client: ethrex
+      metadata:
+        labels:
+          bal-mode: full
+      image: ethpandaops/ethrex:main
+      extra_args:
+        - --skip-genesis-validation
+        - --no-precompile-cache
+
+    # Nimbus
+    - id: nimbus-bal-full
+      client: nimbus
+      metadata:
+        labels:
+          bal-mode: full
+      # master, not glamsterdam-devnet-8: state-actor writes nimbus's current
+      # Aristo format, which nimbus-eth1 reads only from 2f0ae87 on. The
+      # glamsterdam-devnet-8 branch does not have that commit.
+      image: ethpandaops/nimbus-eth1:master
+      extra_args:
+        # nimbus-genesis.json has an empty alloc (the state is in the
+        # datadir), so skip the check that the genesis nimbus rebuilds from it
+        # matches the datadir.
+        - --debug-rewrite-datadir-id
+        # Turn on all of nimbus's parallel features (it overrides the
+        # individual parallel feature flags).
+        - --debug-parallel=true
