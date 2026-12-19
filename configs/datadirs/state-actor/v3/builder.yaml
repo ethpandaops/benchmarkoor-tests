@@ -224,8 +224,9 @@ builder:
         # EIP-8151 ecrecover signers that hold code, at
         #   start_pkey = keccak256("gas-repricings-code-signer" ++ keccak256(code))
         # (execution-specs code_signer_base_key), where code is the literal
-        # code or the state-actor pattern name. 300M gas recovers about 54k
-        # signers of one kind. SignerKind.EMPTY_CODE_EXISTING reads
+        # code or the state-actor pattern name. The cold distinct-signer
+        # benchmark recovers 59,547 signers of one kind at 300M, so each range
+        # holds 100k. SignerKind.EMPTY_CODE_EXISTING reads
         # sender-pool-300m and EIP7702_DELEGATION reads delegations-300m;
         # EMPTY_CODE_ABSENT reads keccak256("gas-repricings-absent-signer")
         # = 0x90ca…9fff, which must stay unplanted.
@@ -257,6 +258,26 @@ builder:
             start_pkey: "0x41df5d2f1e5782ce805dc7583f8deb6e8ffc9612d634fe971832bb19282dc836"
             code: "0xef01015b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
             count: 100000
+        # test_ecrecover_success_warm_vouch: the account running the
+        # recovery loop is the signer, one account per vouch value, at
+        # code_signer_base_key(loop bytecode). The code must match the test's
+        # bytecode byte for byte (ethereum/execution-specs#4219).
+        # vouch=1:
+        - kind: contract
+          name: code-signers-vouch-nonzero
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0x267088d39c2f314aa0b18586b6c9dd1e1f8b28666633674369d948f6a04e53f3"
+            code: "0x7f0a49df071b52ad385cf3b868cfb9a22dcb15cf05316eb181a1c94a3b7ef68e1960005261010060006020375b600160a06000205d60206101006080602060015afa5060203d14602051016020527ffffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd036414160a0516080510860805260205160c05111630000005958035760e05161010051146004580157fe5b"
+            count: 1
+        # vouch=0, the same loop writing 0:
+        - kind: contract
+          name: code-signers-vouch-zero
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0xe320094c3b10c44c54358ba4b394f3bcac6a4d1114f0345028e099508ba91995"
+            code: "0x7f0a49df071b52ad385cf3b868cfb9a22dcb15cf05316eb181a1c94a3b7ef68e1960005261010060006020375b600060a06000205d60206101006080602060015afa5060003d14602051016020527ffffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd036414160a0516080510860805260205160c05111630000005958035760e05161010051146004580157fe5b"
+            count: 1
 
     targets:
       - client: geth

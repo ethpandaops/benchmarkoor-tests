@@ -15,7 +15,7 @@ builder:
       fork: bogota
       # Key #0 → 0xf39Fd6…2266 (the pre-funded seed in the state-actor spec)
       rpc_seed_key: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-      gas_benchmark_values: [200,300]
+      gas_benchmark_values: [100,150,200,250,300]
       datadir_method: schelk
       tests:
         - tests/benchmark/stateful/bloatnet/test_ecrecover.py
