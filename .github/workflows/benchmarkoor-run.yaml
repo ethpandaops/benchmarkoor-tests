@@ -66,7 +66,7 @@ on:
         required: false
         default: '{"build": 360, "run": 480, "global": 840}'
       image:
-        description: "Benchmarkoor docker image"
+        description: "Benchmarkoor docker image. 'local' builds it from git-ref instead (GitHub replaces an empty value with this default, so empty cannot select that)."
         required: false
         default: "ghcr.io/ethpandaops/benchmarkoor:master"
       git-ref:
@@ -132,7 +132,7 @@ jobs:
         with:
           mode: build
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          image: ${{ inputs.image }}
+          image: ${{ inputs.image != 'local' && inputs.image || '' }}
           git-ref: ${{ inputs.git-ref }}
           upload-artifacts: "false"
           build-config-urls: >-
@@ -156,7 +156,7 @@ jobs:
         with:
           mode: run
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          image: ${{ inputs.image }}
+          image: ${{ inputs.image != 'local' && inputs.image || '' }}
           git-ref: ${{ inputs.git-ref }}
           upload-artifacts: "false"
           run-config-urls: >-

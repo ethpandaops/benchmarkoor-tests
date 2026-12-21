@@ -71,7 +71,7 @@ on:
         required: false
         default: "2880"
       image:
-        description: "Benchmarkoor docker image. Empty builds the image locally from git-ref (the action only honours git-ref when this is empty)."
+        description: "Benchmarkoor docker image. 'local' builds it from git-ref instead (GitHub replaces an empty value with this default, so empty cannot select that)."
         required: false
         default: "ghcr.io/ethpandaops/benchmarkoor:master"
       git-ref:
@@ -148,7 +148,7 @@ jobs:
         with:
           mode: build
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          image: ${{ inputs.image }}
+          image: ${{ inputs.image != 'local' && inputs.image || '' }}
           git-ref: ${{ inputs.git-ref }}
           upload-artifacts: "false"
           # Upload each client's eest fixtures + state-actor manifest as a
