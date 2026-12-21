@@ -24,12 +24,13 @@ on:
           - "state-actor/v1"
           - "state-actor/v2"
           - "state-actor/v3"
+          - "state-actor/v4"
       build-timeout-minutes:
         description: "Timeout for the benchmark build (minutes)"
         required: false
         default: "2160"
       image:
-        description: "Benchmarkoor docker image"
+        description: "Benchmarkoor docker image. 'local' builds it from git-ref instead (GitHub replaces an empty value with this default, so empty cannot select that)."
         required: false
         default: "ghcr.io/ethpandaops/benchmarkoor:master"
       git-ref:
@@ -89,7 +90,7 @@ jobs:
         with:
           mode: build
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          image: ${{ inputs.image }}
+          image: ${{ inputs.image != 'local' && inputs.image || '' }}
           git-ref: ${{ inputs.git-ref }}
           upload-artifacts: "false"
           # Upload each client's state-actor manifest as a per-client artifact.
