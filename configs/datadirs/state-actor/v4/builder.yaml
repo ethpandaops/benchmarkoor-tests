@@ -1,0 +1,314 @@
+# state-actor/v4: v3 with a genesis base fee of 0.
+#
+# Under EIP-1559 the base fee can't decay to 0 after genesis (it stops at
+# 7 wei), and benchmark blocks stay far below the 500 GGas target, so a 0
+# genesis base fee stays 0 for the whole chain. Benchmarks that need a
+# transaction's max cost to be 0 (a nonexistent sender paying for itself,
+# ethereum/execution-specs#4206) only work on such a chain. Everything else
+# runs the same work: BASEFEE returns 0 and senders burn nothing.
+#
+# Nimbus can't replay on v4: it rejects any block whose base fee is 0
+# ("Post EIP-1559 header expected to have base fee", nimbus-eth1
+# execution_chain/core/gaslimit.nim).
+#
+# v3 stays as it is: the state-actor-v3 releases were filled against it.
+#
+# Below is v3's description; it holds for v4 too.
+#
+# state-actor/v3: v2 on an amsterdam genesis, plus the state the bogota
+# (hegota) benchmarks read. One datadir serves two suites: the amsterdam
+# benchmarks run on it as is, and the bogota benchmarks activate bogota at
+# timestamp 1 on top of it.
+#
+# Against v2:
+#   - fork: amsterdam instead of osaka. state-actor then writes the EIP-8282
+#     builder request contracts into the genesis, so the hand-planted copies
+#     are gone, and no client needs an amsterdam override.
+#   - v1's 7702 delegation range (delegations-300m) is back.
+#   - The EIP-8483 predeploys and the EIP-8151 code-signer ranges are new.
+#
+# v2 stays as it is: the state-actor-v2 releases were filled against its
+# state root.
+builder:
+  ## Stage 1: Building the large repricing datadir using state-actor
+  state_actor:
+    # pr-165 is ethereum/state-actor#165 (--base-fee) on top of main
+    # 5a03de4, the commit v3 uses. Needs a benchmarkoor with base_fee
+    # (ethpandaops/benchmarkoor#374).
+    images:
+      geth: ghcr.io/ethereum/state-actor:pr-165-3df0049
+      nethermind: ghcr.io/ethereum/state-actor-nethermind:pr-165-3df0049
+      ethrex: ghcr.io/ethereum/state-actor-ethrex:pr-165-3df0049
+      reth: ghcr.io/ethereum/state-actor-reth:pr-165-3df0049
+      besu: ghcr.io/ethereum/state-actor-besu:pr-165-3df0049
+      erigon: ghcr.io/ethereum/state-actor-erigon:pr-165-3df0049
+      nimbus: ghcr.io/ethereum/state-actor-nimbus:pr-165-3df0049
+    pull_policy: always
+    config:
+      seed: 42
+      fork: amsterdam
+      chain: 1337
+      # 1 TGas, the same block gas limit as the jochemnet pre-run ramp. geth
+      # adds the gas limit of each transaction to the block total, so at
+      # 1 GGas the compute setup blocks failed with "gas limit reached"
+      # (197 failures in run 38468809541).
+      gas_limit: 1000000000000
+      # See the top of this file.
+      base_fee: 0
+      target_size: 350GB
+    spec:
+      entities:
+        # Pre-funded seed for fill-stateful — Hardhat/Anvil dev key #0
+        # (pkey 0xac0974…ff80). Pinned below via rpc_seed_key.
+        - kind: eoa
+          name: fill-stateful-seed
+          address: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+          balance: "0x33b2e3c91efc989409c0000"
+        # Sequential EOAs at 0x1000+ (test_account_access EXISTING_EOA).
+        - kind: contract
+          name: sequential-eoas-300m
+          template: sequential_eoas
+          address: 0x0000000000000000000000000000000000001000
+          parameters:
+            count: 150000
+            balance: "1000000000000000000"
+        # 10GB storage-pattern target at the bloated_eoa_10GB stub address
+        # (test_sload_bloated / test_sstore_bloated, existing_slots=True). ~73 GB.
+        - kind: contract
+          name: storage-pattern-10gb
+          template: storage_pattern
+          address: 0x87a6314da5ac8832f6e7a176c8fb133b19f5be04
+          nonce: 1
+          balance: "1000000000000000000"
+          parameters:
+            final: 335545082
+        # Arachnid CREATE2 factory (required by create2_deploys + EEST fill).
+        - kind: contract
+          name: create2-factory
+          template: create2_factory
+          address: 0x4e59b44847b379578588920cA78FbF26c0B4956C
+        # CREATE2 receivers, one entity per AccountMode initcode and code size.
+        #
+        # 24 KiB (Osaka max code size). These are the v1 entities, so the
+        # receivers keep their v1 addresses. The minimal
+        # initcode 0x60016000f3 (PUSH1 1, PUSH1 0, RETURN) deploys the 1-byte
+        # STOP runtime — byte-identical to EEST's MinimalContractInitcode. It
+        # has no code size, so the 64 KiB block below has no minimal entity.
+        - kind: contract
+          name: create2-minimal-300m
+          template: create2_deploys
+          parameters:
+            initcode: "0x60016000f3"
+            runtime: "0x00"
+            salt_count: 150000 # 150K
+        - kind: contract
+          name: create2-same-300m
+          template: create2_deploys
+          parameters:
+            code_pattern: max_same_pre_amsterdam
+            salt_count: 150000 # 150K
+        - kind: contract
+          name: create2-diff-300m
+          template: create2_deploys
+          parameters:
+            code_pattern: max_diff_pre_amsterdam
+            salt_count: 150000 # 150K
+        - kind: contract
+          name: create2-jumpdest-300m
+          template: create2_deploys
+          parameters:
+            code_pattern: unique_jumpdest_pre_amsterdam
+            salt_count: 150000 # 150K
+        # 64 KiB (Amsterdam max code size, EIP-7954). code_size makes
+        # state-actor build the same initcode as EEST's
+        # StopJumpdestInitcode / JochemnetPredeployContractInitcode at
+        # code_size=65536, so the CREATE2 addresses agree. 100K salts, the
+        # same count as the jochemnet pre-run (BLOATNET_RECEIVER_CONTRACT_COUNT)
+        # that filled the devnet-8 suites at 300M. Each unique runtime stays
+        # in memory during the build: 100K x 64 KiB ≈ 6.1 GiB for each of
+        # diff and jumpdest.
+        - kind: contract
+          name: create2-same-64kib
+          template: create2_deploys
+          parameters:
+            code_pattern: max_same
+            code_size: 65536
+            salt_count: 100000 # 100K
+        - kind: contract
+          name: create2-diff-64kib
+          template: create2_deploys
+          parameters:
+            code_pattern: max_diff
+            code_size: 65536
+            salt_count: 100000 # 100K
+        - kind: contract
+          name: create2-jumpdest-64kib
+          template: create2_deploys
+          parameters:
+            code_pattern: unique_jumpdest
+            code_size: 65536
+            salt_count: 100000 # 100K
+        # Sender pool for test_ether_transfers_onchain_receivers, which derives
+        # senders as EOA(key=SENDER_BASE_KEY + i) and assumes them pre-funded.
+        # SENDER_BASE_KEY = keccak256("gas-repricings-private-key") on this EEST
+        # branch (NOT the gist's 0x1111…, which left every sender unfunded); the
+        # first sender is 0x4e5e4cbb…377a. 150000 funded.
+        - kind: contract
+          name: sender-pool-300m
+          template: sequential_pkey_eoas
+          parameters:
+            start_pkey: "0xe1e1d3457c4e69b29cba0f7e1f92ce080d4db56d221bed913b09b2753bd97c7a"
+            count: 150000
+            balance: "1000000000000000000"
+        # Bittrex CREATE-preimage chain (test_account_access EXISTING_CONTRACT).
+        - kind: contract
+          name: bittrex-create-preimage-300m
+          template: create_preimage_deploys
+          parameters:
+            sender: "0xA3C1E324CA1CE40DB73ED6026C4A177F099B5770"
+            start_nonce: 2
+            count: 150000
+            runtime: "0x606060405236156100495763ffffffff7c01000000000000000000000000000000000000000000000000000000006000350416636ea056a98114610052578063c0ee0b8a14610092575b6100505b5b565b005b341561005a57fe5b61007e73ffffffffffffffffffffffffffffffffffffffff60043516602435610104565b604080519115158252519081900360200190f35b341561009a57fe5b604080516020600460443581810135601f810184900484028501840190955284845261005094823573ffffffffffffffffffffffffffffffffffffffff169460248035956064949293919092019181908401838280828437509496506101ef95505050505050565b005b6000805460408051602090810184905281517f3c18d31800000000000000000000000000000000000000000000000000000000815273ffffffffffffffffffffffffffffffffffffffff878116600483015292519290931692633c18d318926024808301939282900301818787803b151561017b57fe5b6102c65a03f1151561018957fe5b5050506040518051905073ffffffffffffffffffffffffffffffffffffffff1660003660006040516020015260405180838380828437820191505092505050602060405180830381856102c65a03f415156101e057fe5b50506040515190505b92915050565b5b5050505600a165627a7a723058204cdd69fdcf3cf6cbee9677fe380fa5f044048aa9e060ec5619a21ca5a5bd4cd10029"
+            storage_init:
+              "0x0": "0xa3c1e324ca1ce40db73ed6026c4a177f099b5770"
+        # EIP-7702 delegations: authority i delegates to the max_diff receiver i
+        # (EXISTING_CONTRACT_DIFF_MAX) of the same code size. An authority can
+        # carry only one delegation, so each code size has its own key range:
+        #   start_pkey = keccak256("gas-repricings-7702-delegate" ++ uint256(code_size))
+        # (execution-specs delegate_base_key). v1's single range,
+        # keccak256("gas-repricings-7702-delegate") = 0x959a…c64e, is not read
+        # by these benchmarks and is left out.
+        - kind: contract
+          name: delegations-24kib
+          template: sequential_pkey_delegations
+          parameters:
+            start_pkey: "0x12bfac886c352268c54211c3b5613fef58d4e559fd0891c0ca534e47efed694e"
+            code_pattern: max_diff_pre_amsterdam
+            count: 150000 # 150K, paired with create2-diff-300m
+            balance: "1000000000000000000"
+        - kind: contract
+          name: delegations-64kib
+          template: sequential_pkey_delegations
+          parameters:
+            start_pkey: "0x839457a98a77bfdf20fcb7ada1fed618bec69a4dc46d6811f60f2e4d41b59206"
+            code_pattern: max_diff
+            code_size: 65536
+            count: 100000 # 100K, paired with create2-diff-64kib
+            balance: "1000000000000000000"
+        # v1's EIP-7702 delegation range, keccak256("gas-repricings-7702-delegate")
+        # (execution-specs DELEGATE_BASE_KEY): authority i delegates to the
+        # 24 KiB max_diff receiver i of create2-diff-300m above. forks/bogota's
+        # diff_to_delegated_contract_diff transfers to these authorities, and
+        # devnets/hegota/0's EIP-8151 ecrecover benchmark recovers them
+        # (SignerKind.EIP7702_DELEGATION). v2 left it out.
+        - kind: contract
+          name: delegations-300m
+          template: sequential_pkey_delegations
+          parameters:
+            start_pkey: "0x959a83d905ff1fab43bf72c3e87020e4c77fd4bde0e5eeb48e5edbf74a9ec64e"
+            code_pattern: max_diff_pre_amsterdam
+            count: 150000 # 150K, paired with create2-diff-300m
+            balance: "1000000000000000000"
+
+        # No EIP-8282 builder request contracts here: with fork: amsterdam,
+        # state-actor adds them (and the EIP-7997 factory, which the
+        # create2-factory entity above already plants) to the genesis itself,
+        # at the addresses go-ethereum uses. A spec entity at the same address
+        # is an error.
+
+        # Bogota (hegota) state. Amsterdam never reads it.
+        #
+        # EIP-8483 PQ registration predeploys. Bogota pre-allocates them
+        # (clients do not plant them at the fork), so the genesis must carry
+        # them. Runtime bytecode is execution-specs devnets/hegota/0
+        # packages/testing/.../eips/bogota/contracts/*.bin (sys-asm#60
+        # fa4dbd6); code hashes 0x9c834d0c…2c22 (validator) and
+        # 0xcd3c2a32…d09d (builder), as in the hegota-devnet-0 notes.
+        # ethereum-genesis-generator also sets slot 0 (excess) to 2**256-2,
+        # the pre-fork fee marker. state-actor cannot set a slot at a fixed
+        # address, so here it starts at 0, the value the first system call
+        # writes anyway. Only PQ registrations read it.
+        - kind: contract
+          name: eip8483-validator-pq-registration
+          address: 0x0000A087e18201ADFAb5f03b33Cb571F7E158344
+          nonce: 1
+          code: "0x3373fffffffffffffffffffffffffffffffffffffffe1461040d575f54807fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1461050d57807ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1460b3576001546102008111607957506080565b6102009003015b601190600182026001905f5b5f82111560a75781019083028483029004916001019190608c565b909390049250505060bd565b506601c6bf526340005b366107de1460d6573661050d573461050d575f5260205ff35b341061050d5760783560e01c61050d577f2fe199f0484c92004a7143682fc0a7d76126031eb8591245f6db46fed85894975f524660205260545f60403760945f205f60e01b607252607c355f5260343560701b806012526030356024527a1a6c65616e584d53533a6e31383a6833323a77347637325431343760201b603652906052526078358060031a60181b8160021a60101b178160011a60081b17905f1a178060e01b607652607a5f208060701c713333333333333333333333333333333333338160021c81169116018060041c01710f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f167101010101010101010101010101010101010102600e1a60931861050d57828217805f52600260c01b60205280605052600160c01b6070528060a0525f60c0526401000000001760f0525f610110525f5f5b828160021c1a8060011c81169183608e01358360401661025d578260801661025157826040166102445760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461011801526001018360a00135836010166102a9578260201661029d57826010166102905760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461012a01526001018360b20135836004166102f557826008166102e957826004166102dc5760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461013c01526001018360c4013583600116610341578260021661033557826001166103285760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461014e015260010191505090604801908060481861020d5750505061053860f02091640200000000175f5260015b8160011c8060c01b8260e01b176020529160011660120292836028185291603a188260120261058c0160129137604c5f2091600101806021186103705750506030351860701c61050d57600154600101600155600354806005026004013381556001015f3581556001016020358155600101604035815560010160603560401c60401b90553360601b5f5260785f601437608c5fa0600101600355005b600354600254808203806104001161042457506104005b5f5b8181146104715782810160050260040181608c02815460601b815260140181600101548152602001816002015481526020018160030154815260200190600401549052600101610426565b9101809214610483579060025561048e565b90505f6002555f6003555b366104df575f54600154817ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe11156104cc57610200828201116104d4575b50505f610501565b016102009003610501565b7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5b5f555f600155608c025ff35b5f5ffd"
+        - kind: contract
+          name: eip8483-builder-pq-registration
+          address: 0x00001d225e8c1148b8f9C412a514727f9808ee20
+          nonce: 1
+          code: "0x3373fffffffffffffffffffffffffffffffffffffffe14610403575f54807fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff146104f757807ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1460b1576001546002811160785750607e565b60029003015b601190600182026001905f5b5f82111560a55781019083028483029004916001019190608a565b909390049250505060bb565b506601c6bf526340005b366107ba1460d457366104f757346104f7575f5260205ff35b34106104f75760543560e01c6104f7577f2fe199f0484c92004a7143682fc0a7d76126031eb8591245f6db46fed85894975f524660205260545f60403760945f205f60e01b6072526058355f5260343560701b806012526030356024527a1a6c65616e584d53533a6e31383a6833323a77347637325431343760201b603652906052526054358060031a60181b8160021a60101b178160011a60081b17905f1a178060e01b607652607a5f208060701c713333333333333333333333333333333333338160021c81169116018060041c01710f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f167101010101010101010101010101010101010102600e1a6093186104f757828217805f52600260c01b60205280605052600160c01b6070528060a0525f60c0526401000000001760f0525f610110525f5f5b828160021c1a8060011c81169183606a01358360401661025b578260801661024f57826040166102425760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b84610118015260010183607c0135836010166102a7578260201661029b578260101661028e5760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461012a015260010183608e0135836004166102f357826008166102e757826004166102da5760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461013c01526001018360a001358360011661033f578260021661033357826001166103265760c8528060c353603a60a0205b60785280607353603a6050205b60285280602353603a5f205b8461014e015260010191505090604801908060481861020b5750505061053860f02091640200000000175f5260015b8160011c8060c01b8260e01b176020529160011660120292836028185291603a18826012026105680160129137604c5f20916001018060211861036e5750506030351860701c6104f757600154600101600155600354806004026004013381556001015f358155600101602035815560010160403560601c60601b90553360601b5f5260545f60143760685fa0600101600355005b600354600254808203806104001161041a57506104005b5f5b81811461045d5782810160040260040181606802815460601b815260140181600101548152602001816002015481526020019060030154905260010161041c565b910180921461046f579060025561047a565b90505f6002555f6003555b366104c9575f54600154817ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe11156104b7576002828201116104bf575b50505f6104eb565b01600290036104eb565b7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5b5f555f6001556068025ff35b5f5ffd"
+
+        # EIP-8151 ecrecover signers that hold code, at
+        #   start_pkey = keccak256("gas-repricings-code-signer" ++ keccak256(code))
+        # (execution-specs code_signer_base_key), where code is the literal
+        # code or the state-actor pattern name. The cold distinct-signer
+        # benchmark recovers 59,547 signers of one kind at 300M, so each range
+        # holds 100k. SignerKind.EMPTY_CODE_EXISTING reads
+        # sender-pool-300m and EIP7702_DELEGATION reads delegations-300m;
+        # EMPTY_CODE_ABSENT reads keccak256("gas-repricings-absent-signer")
+        # = 0x90ca…9fff, which must stay unplanted.
+        #
+        # SignerKind.MAX_SIZE_CODE: max_diff at 64 KiB, unique per account.
+        - kind: contract
+          name: code-signers-max-diff
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0x8fc7898f93ad030c381ac8d2e18eda4b7881089fc189935064634fdf775f264a"
+            code_pattern: max_diff
+            code_size: 65536
+            count: 100000
+        # SignerKind.SMALL_CODE: a single JUMPDEST.
+        - kind: contract
+          name: code-signers-small
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0xbd2c3b1d354efd67ee31f44690332752b7c911606c054fe404904186b472be1a"
+            code: "0x5b"
+            count: 100000
+        # SignerKind.ECDSA_DISABLED_DELEGATION: the EIP-7851 marker 0xef0101
+        # and a delegate address of 20 JUMPDESTs. No transaction can deploy
+        # code starting with 0xEF, so only the datadir can hold it.
+        - kind: contract
+          name: code-signers-ecdsa-disabled
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0x41df5d2f1e5782ce805dc7583f8deb6e8ffc9612d634fe971832bb19282dc836"
+            code: "0xef01015b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
+            count: 100000
+        # test_ecrecover_success_warm_vouch: the account running the
+        # recovery loop is the signer, one account per vouch value, at
+        # code_signer_base_key(loop bytecode). The code must match the test's
+        # bytecode byte for byte (ethereum/execution-specs#4219).
+        # vouch=1:
+        - kind: contract
+          name: code-signers-vouch-nonzero
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0x267088d39c2f314aa0b18586b6c9dd1e1f8b28666633674369d948f6a04e53f3"
+            code: "0x7f0a49df071b52ad385cf3b868cfb9a22dcb15cf05316eb181a1c94a3b7ef68e1960005261010060006020375b600160a06000205d60206101006080602060015afa5060203d14602051016020527ffffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd036414160a0516080510860805260205160c05111630000005958035760e05161010051146004580157fe5b"
+            count: 1
+        # vouch=0, the same loop writing 0:
+        - kind: contract
+          name: code-signers-vouch-zero
+          template: sequential_pkey_code
+          parameters:
+            start_pkey: "0xe320094c3b10c44c54358ba4b394f3bcac6a4d1114f0345028e099508ba91995"
+            code: "0x7f0a49df071b52ad385cf3b868cfb9a22dcb15cf05316eb181a1c94a3b7ef68e1960005261010060006020375b600060a06000205d60206101006080602060015afa5060003d14602051016020527ffffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd036414160a0516080510860805260205160c05111630000005958035760e05161010051146004580157fe5b"
+            count: 1
+
+    targets:
+      - client: geth
+        output_dir: ${STATE_DIR}/geth          # ~554 GB
+      - client: nethermind
+        output_dir: ${STATE_DIR}/nethermind    # ~520 GB
+      - client: ethrex
+        output_dir: ${STATE_DIR}/ethrex        # ~720 GB
+      - client: reth
+        output_dir: ${STATE_DIR}/reth          # ~588 GB
+      - client: besu
+        output_dir: ${STATE_DIR}/besu          # ~534 GB
+      - client: erigon
+        output_dir: ${STATE_DIR}/erigon        # ~517 GB
+      - client: nimbus
+        output_dir: ${STATE_DIR}/nimbus
