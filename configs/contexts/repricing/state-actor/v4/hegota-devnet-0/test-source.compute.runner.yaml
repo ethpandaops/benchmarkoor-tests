@@ -1,0 +1,23 @@
+runner:
+  benchmark:
+    tests:
+      metadata:
+        labels:
+          name: state-actor-v4-hegota-devnet-0-compute
+          block: "0"
+          test-type: compute
+          context: repricing
+          fork: bogota
+          data-disk-type: schelk
+      source:
+        eest_fixtures:
+          # Promoted from build run 50878659083 (30 filled, ethereum/execution-specs#4219,
+          # state-actor/v4: genesis base fee 0).
+          fixtures_url: https://github.com/ethpandaops/benchmarkoor-tests/releases/download/eest-payloads-state-actor-v4-bogota-compute-9f3366c8-20261221-191717/eest-payloads-state-actor-v4-bogota-compute-geth.tar.gz
+          fixtures_subdir: benchmarkoor-build-artifacts/eest-payloads/geth/blockchain_tests_stateful_engine
+  container_runtime: podman
+  client:
+    config:
+      # No rollback for compute runs, as in the glamsterdam contexts.
+      rollback_strategy: none
+      post_test_sleep_duration: 200ms
