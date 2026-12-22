@@ -32,17 +32,17 @@
 builder:
   ## Stage 1: Building the large repricing datadir using state-actor
   state_actor:
-    # pr-165 is ethereum/state-actor#165 (--base-fee) on top of main
+    # bcd3c7d is ethereum/state-actor#165 (--base-fee) merged onto main
     # 5a03de4, the commit v3 uses. Needs a benchmarkoor with base_fee
-    # (ethpandaops/benchmarkoor#374).
+    # (ethpandaops/benchmarkoor#374, on master since 91ec951).
     images:
-      geth: ghcr.io/ethereum/state-actor:pr-165-3df0049
-      nethermind: ghcr.io/ethereum/state-actor-nethermind:pr-165-3df0049
-      ethrex: ghcr.io/ethereum/state-actor-ethrex:pr-165-3df0049
-      reth: ghcr.io/ethereum/state-actor-reth:pr-165-3df0049
-      besu: ghcr.io/ethereum/state-actor-besu:pr-165-3df0049
-      erigon: ghcr.io/ethereum/state-actor-erigon:pr-165-3df0049
-      nimbus: ghcr.io/ethereum/state-actor-nimbus:pr-165-3df0049
+      geth: ghcr.io/ethereum/state-actor:main-bcd3c7d
+      nethermind: ghcr.io/ethereum/state-actor-nethermind:main-bcd3c7d
+      ethrex: ghcr.io/ethereum/state-actor-ethrex:main-bcd3c7d
+      reth: ghcr.io/ethereum/state-actor-reth:main-bcd3c7d
+      besu: ghcr.io/ethereum/state-actor-besu:main-bcd3c7d
+      erigon: ghcr.io/ethereum/state-actor-erigon:main-bcd3c7d
+      nimbus: ghcr.io/ethereum/state-actor-nimbus:main-bcd3c7d
     pull_policy: always
     config:
       seed: 42
