@@ -1,4 +1,11 @@
 runner:
+  # Every v4 suite runs on a genesis base fee of 0. The label merges into each
+  # context's runner.benchmark.tests.metadata.labels.
+  benchmark:
+    tests:
+      metadata:
+        labels:
+          basefee: "0"
   client:
     datadirs:
       besu:
